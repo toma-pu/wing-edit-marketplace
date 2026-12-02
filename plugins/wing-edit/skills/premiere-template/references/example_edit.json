@@ -1,0 +1,16 @@
+{
+ "fps": 30,
+ "speed": 1.2,
+ "takes": [
+  {"id": "hook",   "src": [12.0, 14.2]},
+  {"id": "point1", "src": [20.5, 24.8]},
+  {"id": "point2", "src": [31.0, 36.4]},
+  {"id": "ending", "src": [44.2, 47.0]}
+ ],
+ "telops": [
+  {"take": "point1", "text": "まずは\r起きたら水を1杯"},
+  {"take": "point1", "text": "それだけで\r頭がすっきりします", "from_src": 22.6},
+  {"take": "point2", "text": "続けるコツは\r3日だけやること"},
+  {"take": "ending", "text": "明日の朝\rやってみてください"}
+ ]
+}
