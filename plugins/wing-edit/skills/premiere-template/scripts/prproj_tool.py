@@ -108,7 +108,8 @@ def analyze(tpl, outdir):
             muted = t.findtext('.//IsMuted') == 'true'
             arr = []
             for k, it in enumerate(P.items(t)):
-                s, e = P.span(it); c = P.clip(it).find('Clip')
+                s, e = P.span(it); cc = P.clip(it); c = cc.find('Clip') if cc is not None else None
+                if c is None: c = ET.Element('x')   # ネストしたシーケンス等: 速度・開始点は不明として扱う
                 rec = {'index': k, 't0': round(s / F), 't1': round(e / F), 'sec': [round(s / TICKS, 2), round(e / TICKS, 2)],
                        'name': P.media_name(it), 'speed': float(c.findtext('PlaybackSpeed') or 1),
                        'in_sec': round(int(c.findtext('InPoint') or 0) / TICKS, 2),
@@ -122,9 +123,12 @@ def analyze(tpl, outdir):
             out['tracks'][name] = {'muted': muted, 'items': arr}
             lines.append(f'## {name}{"（非表示）" if muted else ""}  {len(arr)}クリップ')
             for r in arr[:80]:
-                tx = ' / '.join((x['text'] or '').replace('\r', '⏎') for x in r['texts'])
+                tx = ' / '.join((x['text'] or '').replace('\r', '⏎') + (f" 〔書体 {','.join(x['fonts'])}{'・文字数自由' if x['resizable'] else '・元の文字数以内'}〕" if x['fonts'] else '') for x in r['texts'])
                 lines.append(f"- [{r['index']}] {r['sec'][0]:.2f}-{r['sec'][1]:.2f}s {r['name']} speed={r['speed']} fx={','.join(r['effects'])} {tx}")
             lines.append('')
+    styles = sorted({e.findtext('.//Name') for e in P.byuid.values() if e.tag == 'StyleProjectItem' and e.findtext('.//Name')})
+    out['text_styles'] = styles
+    lines += ['## プロジェクト内のテキストスタイル', ' / '.join(styles) or '（なし）', '']
     od = Path(outdir); od.mkdir(parents=True, exist_ok=True)
     (od / 'prproj_analysis.json').write_text(json.dumps(out, ensure_ascii=False, indent=1), encoding='utf-8')
     (od / 'prproj_analysis.md').write_text('\n'.join(lines), encoding='utf-8')
@@ -231,6 +235,69 @@ def dftc_frames(tc, fps=29.97):
         return (h * 3600 + m * 60 + s) * nom + f - 2 * (tm - tm // 10)
     return (h * 3600 + m * 60 + s) * nom + f
 
+
+# ---------------------------------------------------------------- clone (同じ枠を何度でも使う)
+def _key(e): return ('id', e.attrib['ObjectID']) if 'ObjectID' in e.attrib else ('uid', e.attrib.get('ObjectUID'))
+def _refs(e):
+    for x in e.iter():
+        if x is e: continue
+        if 'ObjectRef' in x.attrib: yield x, ('id', x.attrib['ObjectRef'])
+        if 'ObjectURef' in x.attrib: yield x, ('uid', x.attrib['ObjectURef'])
+def _inbound(P):
+    if getattr(P, '_inb', None) is None:
+        inb = {}
+        for e in P.r:
+            for _, k in _refs(e): inb.setdefault(k, set()).add(id(e))
+        P._inb = inb
+    return P._inb
+def _get(P, k): return P.byid.get(k[1]) if k[0] == 'id' else P.byuid.get(k[1])
+def clone_item(P, it):
+    """トラック上のクリップ（テロップのグラフィック等）を、中身ごと新しい ID で複製して返す。
+    ほかのクリップと共有しているもの（素材のマスタークリップ・テキストスタイル等）は複製せず共有のまま。"""
+    inb = _inbound(P)
+    full, stack = {}, [it]
+    while stack:
+        e = stack.pop()
+        if id(e) in full: continue
+        full[id(e)] = e
+        for _, k in _refs(e):
+            t = _get(P, k)
+            if t is not None: stack.append(t)
+    shared = {i for i, e in full.items() if e is not it and any(src not in full for src in inb.get(_key(e), ()))}
+    take, stack = {}, [it]
+    while stack:
+        e = stack.pop()
+        if id(e) in take or id(e) in shared: continue
+        take[id(e)] = e
+        for _, k in _refs(e):
+            t = _get(P, k)
+            if t is not None: stack.append(t)
+    nid = [max(int(x) for x in P.byid) + 1]
+    remap = {}
+    for e in take.values():
+        k = _key(e)
+        if k[0] == 'id': remap[k] = ('id', str(nid[0])); nid[0] += 1
+        else: remap[k] = ('uid', str(uuid.uuid4()))
+    new_root = None
+    for e in take.values():
+        c = copy.deepcopy(e); k = _key(e); nk = remap[k]
+        c.attrib['ObjectID' if nk[0] == 'id' else 'ObjectUID'] = nk[1]
+        for x, rk in list(_refs(c)):
+            if rk in remap:
+                x.attrib['ObjectRef' if rk[0] == 'id' else 'ObjectURef'] = remap[rk][1]
+        if c.tag == 'Media' and (c.findtext('FilePath') or '').isdigit():   # グラフィックの固有番号は振り直す
+            n = str(int(uuid.uuid4().int % 4000000000) + 100000000)
+            for tg in ('FilePath', 'ActualMediaFilePath'):
+                if c.find(tg) is not None: c.find(tg).text = n
+            ms = c.find('ModificationState')
+            if ms is not None: c.remove(ms)
+        P.r.append(c)
+        if nk[0] == 'id': P.byid[nk[1]] = c
+        else: P.byuid[nk[1]] = c
+        if e is it: new_root = c
+    P._inb = None
+    return new_root
+
 def apply(tpl, plan_path, outp):
     plan = json.loads(Path(plan_path).read_text(encoding='utf-8'))
     P = Proj(load(tpl)); F = P.F; log = []
@@ -249,8 +316,15 @@ def apply(tpl, plan_path, outp):
     for name, t in tracks.items():
         for it in P.items(t): owner[it.attrib['ObjectID']] = name
     used_links = set()
+    used = {}
     for spec in plan['items']:
         t = tracks[spec['track']]; its = P.items(t); it = its[spec['index']]
+        uk = (spec['track'], spec['index'])
+        if uk in used:   # 2回目以降は複製して使う（テロップ枠を何個でも増やせる）
+            if partner.get(it.attrib['ObjectID']):
+                raise SystemExit(f"ERROR: {spec['track']}[{spec['index']}] は音声とリンクしたクリップなので複製できません。別のクリップを使ってください")
+            it = clone_item(P, it); owner[it.attrib['ObjectID']] = spec['track']
+        used[uk] = True
         s0, s1 = P.span(it); s0 = round(s0 / F); s1 = round(s1 / F)
         if 'shift' in spec:
             f0, f1 = s0 + spec['shift'], s1 + spec['shift']
