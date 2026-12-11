@@ -251,6 +251,12 @@ def _inbound(P):
         P._inb = inb
     return P._inb
 def _get(P, k): return P.byid.get(k[1]) if k[0] == 'id' else P.byuid.get(k[1])
+def _next_node_id(P):
+    if getattr(P, '_node_id', None) is None:
+        ids = [int(x.text) for n in P.r.iter('Node') for x in n.findall('ID') if (x.text or '').isdigit()]
+        P._node_id = max([i for i in ids if i < 4000000000] or [1000000])
+    P._node_id += 1
+    return P._node_id
 def clone_item(P, it):
     """トラック上のクリップ（テロップのグラフィック等）を、中身ごと新しい ID で複製して返す。
     ほかのクリップと共有しているもの（素材のマスタークリップ・テキストスタイル等）は複製せず共有のまま。"""
@@ -285,12 +291,13 @@ def clone_item(P, it):
         for x, rk in list(_refs(c)):
             if rk in remap:
                 x.attrib['ObjectRef' if rk[0] == 'id' else 'ObjectURef'] = remap[rk][1]
-        if c.tag == 'Media' and (c.findtext('FilePath') or '').isdigit():   # グラフィックの固有番号は振り直す
-            n = str(int(uuid.uuid4().int % 4000000000) + 100000000)
-            for tg in ('FilePath', 'ActualMediaFilePath'):
-                if c.find(tg) is not None: c.find(tg).text = n
-            ms = c.find('ModificationState')
-            if ms is not None: c.remove(ms)
+        for nd in c.iter('Node'):   # タイムライン上の固有番号（Node ID）は重複させない（重複すると Premiere で選択・編集できない）
+            x = nd.find('ID')
+            if x is not None and (x.text or '').isdigit():
+                x.text = str(_next_node_id(P))
+        for cid in c.iter('ClipID'):   # クリップ固有の ID も振り直す
+            cid.text = str(uuid.uuid4())
+        # 注意: グラフィックの Media の FilePath（数字）は書き換えない。書き換えると Premiere がテキストとして編集できなくなる（2026-12-11 実機で確認）
         P.r.append(c)
         if nk[0] == 'id': P.byid[nk[1]] = c
         else: P.byuid[nk[1]] = c
