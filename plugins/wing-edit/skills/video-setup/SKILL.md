@@ -14,23 +14,12 @@ description: WING EDITのセットアップ（初回の導入・更新）と動�
    - [NG] がある → 作業フォルダの `.claude/skills/kit-setup/SKILL.md` の表で直し、
      `vk_run(script="system/setup/check_env.py")` で確かめ直す
 5. 「失敗」で止まったとき: `output_tail` を読む。ネットワークの問題（ダウンロードの失敗）なら、もう一度 `vk_setup`。
-   それ以外は、最後の数行を依頼者に見せて社内の担当者に相談してもらう
+   それ以外は、最後の数行を依頼者に見せて、原因と直し方を分かる言葉で説明する
 
-## 追加部品（プラグイン v1.2 以降。セットアップ・更新のあと毎回行う）
-作業フォルダ（vk_status の workspace。device_bash では `$HOME/mnt/<workspace_folder_name>`）に対して:
-1. **案件フォルダのテンプレート**を作る（すでにあれば何もしない）:
-   ```
-   mkdir -p 案件/_テンプレート/{1_指示書/参考動画,2_素材/撮影素材,2_素材/参考プロジェクト,3_完成,_作業}
-   ```
-   `案件/_テンプレート/使い方.txt` に次を書く（無いときだけ）:
-   「新しい案件はこのフォルダを、チャンネルのフォルダ（例 案件/SAMPLE/）の中へコピーして『【回番号】タイトル』に名前を変える。
-   1_指示書=台本・指示・参考動画 / 2_素材/撮影素材=撮った動画 / 2_素材/参考プロジェクト=参考にする過去のPremiereプロジェクト一式 /
-   3_完成=できあがり（Premiere 引き継ぎ用一式も）/ _作業=触らない。チャンネル共通のロゴや分析は 案件/<チャンネル>/_チャンネル共通/ に置く」
-2. **プレビュー書き出しの部品**を置く: `premiere-template` スキルの `scripts/render_preview.py` を `/mnt/user-data/outputs/` にコピーし、
-   device_commit_files で `<workspace>/system/scripts/pulseup_pro/render_preview.py` に書き込む（先に device_bash で `mkdir -p system/scripts/pulseup_pro`）
-3. **音割れ防止**: `system/scripts/finish.py` に `alimiter` が無ければ、最後の書き出しの音声フィルタ `[mx]{ln},aresample=48000[out]` を
-   `[mx]{ln},aresample=192000,alimiter=limit=0.79:attack=1:release=50:level=false,aresample=48000[out]` に置き換える（device_bash で python の read-modify-write。元は finish.py.bak に控える）
-4. 終わったら「案件フォルダのテンプレートを用意しました（案件/_テンプレート）」と一言伝える
+## エンジンの版の確認（毎回）
+- `vk_status` の `engine_version` が **1.3.0 以上**なら、案件フォルダのテンプレート（案件/_テンプレート）・プレビュー書き出しの部品・音割れ防止は**セットアップで自動で入る**。追加の作業は不要
+- 1.3.0 より古いときは「動画制作エンジンが古い版です。PulseUp から案内された最新のエンジン（.mcpb）を入れ直してください（ダウンロードリンクは同じ）」と伝え、入れ直してもらってから `vk_setup` をやり直す。
+  古い版のまま作業を続けない（フォルダの形が違い、Premiere 用のファイルが出ない原因になる）
 
 ## 更新
 `vk_status` の `update_available: true` のときは、`vk_setup` を呼ぶだけ（案件・BGM・修正履歴は残る）。
