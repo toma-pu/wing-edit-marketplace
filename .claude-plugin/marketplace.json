@@ -9,7 +9,7 @@
       "name": "wing-edit",
       "source": "./plugins/wing-edit",
       "description": "撮った動画と指示を渡して「やってください」と言うだけで、リール動画を完成まで編集し、Premiere Pro で引き継げるプロジェクト一式も出す。過去の Premiere プロジェクトをお手本に、同じ編集の型で作ることもできる。",
-      "version": "1.2.0"
+      "version": "1.3.0"
     }
   ]
 }
