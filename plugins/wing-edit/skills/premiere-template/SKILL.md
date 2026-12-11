@@ -13,7 +13,7 @@ description: 過去の Premiere プロジェクト（.prproj）をひな形に�
 3. 手順の詳細 `references/workflow.md` を読み、そのとおり進める
 4. 道具はこのスキルの `scripts/`（以下 `<S>`）。重い処理以外はクラウド側の Bash で動かす
    - 初回だけ: `pip install faster-whisper --break-system-packages`
-   - プレビュー書き出し用 `render_preview.py` は作業フォルダの `system/scripts/pulseup_pro/` に置く（無ければ `video-setup` の「追加部品」の手順で入れる）
+   - プレビュー書き出し用 `render_preview.py` は作業フォルダの `system/scripts/pulseup_pro/` にある（エンジン v1.3.0 以上のセットアップで自動で入る。無ければエンジンが古いので `video-setup` の手順で入れ直してもらう）
 
 ## 流れ（概要）
 1. **受け取り**: 参考 .prproj（＋リンク素材）を `2_素材/参考プロジェクト/`、撮影データを `2_素材/撮影素材/` へ。台本・指示を `1_指示書/brief.md` に
@@ -22,10 +22,14 @@ description: 過去の Premiere プロジェクト（.prproj）をひな形に�
 4. **構成**: `edit.json`（使うテイクとテロップ）→ `compose.py` でタイムライン。テロップは `numerals.py` で数字を半角に（ルール2）、1行9〜10文字
 5. **割り当て**: 参考の各クリップを新しい役割に割り当てて `plan.json` を書く（例: `references/example_make_plan.py`）
 6. **プロジェクト作成**: `python3 <S>/prproj_tool.py apply <参考.prproj> plan.json <out.prproj>`。「長すぎます」と出たテロップは文を短くするか、文字数を変えられる枠に替える
+   - **テロップ枠は何度でも使える**: plan.json の items で同じ `track`/`index` を2回以上書くと、2回目からは自動で複製される（書体・効果ごと）。参考プロジェクトのテロップ数が新しい動画より少なくても、全テロップを文字で入れられる。音声とリンクした映像クリップは複製できないので、本編カットは参考の V1 のクリップを順に使う
+   - 参考プロジェクトの代わりに、チャンネルの「テロップひな形」（`_チャンネル共通/参考プロジェクト/`。テロップを1種類1つずつ置いただけのプロジェクト）でもよい
 7. **完成動画**: `telop_png.py` でテロップ画像 → `render_plan.json` → `vk_run(script="system/scripts/pulseup_pro/render_preview.py", args=[plan, 出力mp4])`
+   - **見た目を .prproj に合わせる**: テロップ画像の書体は、参考プロジェクトのテロップ枠の書体名（analyze の出力。例 SourceHanSans-Heavy / SourceHanSerif-Heavy）と同じ書体を使う。色・縁取りは参考プロジェクトの公開済み動画（SNS）を内蔵ブラウザで見て合わせる
+   - 完成動画と .prproj の見た目がずれても、**.prproj を捨てて画像テロップの XML に差し替えない**（ルール 7）。ずれの内容を開き方.txt に書き、「最終の書き出しは Premiere からがいちばん正確」と伝える
 8. **予備**: `fallback_xml.py` で予備XMLと字幕SRT
 9. **検品**: 完成動画を文字起こしして、使った声がすべて演者か・言葉が切れていないか・数字表記・テロップのはみ出しを確認。静止画を目で見る
-10. **納品**: `3_完成/` に mp4、`3_完成/Premiere/` に .prproj・リンク素材・予備_XML・開き方.txt。5行以内で報告
+10. **納品**: `3_完成/` に mp4、`3_完成/Premiere/` に .prproj・リンク素材・予備_XML・開き方.txt。**3_完成 を一覧で確認してから**5行以内で報告。参考プロジェクトそのものを完成品として渡さない
 
 ## 守ること
 - プロジェクトを外から書き換えるのは公式の方法ではない。**必ず予備XMLも付け**、「Premiere で開けるか一度確認してほしい」と伝える
