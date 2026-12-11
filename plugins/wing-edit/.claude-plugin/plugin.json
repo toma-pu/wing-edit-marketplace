@@ -1,7 +1,7 @@
 {
   "name": "wing-edit",
   "displayName": "WING EDIT",
-  "version": "1.2.0",
+  "version": "1.3.0",
   "description": "WING EDIT（by PulseUp）: 参考動画と素材を渡して「やってください」と言うだけで、リール（話している人の縦動画）やイベントムービーを完成まで編集し、Premiere Pro で直せるファイルも出す。過去の Premiere プロジェクトをひな形に、同じ編集の型で新しい動画とテロップを打ち直せるプロジェクトも作れる。デスクトップ拡張「PulseUp 動画制作エンジン」と一緒に使う。",
   "author": {
     "name": "株式会社PulseUp"
