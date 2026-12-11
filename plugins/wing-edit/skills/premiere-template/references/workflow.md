@@ -68,3 +68,19 @@
 - 「このテロップ枠には長すぎます」: 文を短くする / resizable=true の枠に替える
 - 「クリップが重なっています」: plan の時刻を見直す（効果音の重なりは自動で別トラックへ移す）
 - Premiere で開けない: 予備XMLを使ってもらい、どのエラーが出たかを聞いて記録する
+
+## 完成動画（プレビュー）の書体を .prproj に合わせる
+analyze の「〔書体 …〕」を見て、テロップ画像（telop_png.py）は次の近い書体で作る。クラウドには Mac の書体（ヒラギノ等）が無いため、完全一致はしない → 開き方.txt に「最終の見た目は Premiere が正」と書く。
+| .prproj の書体 | プレビューで使う書体 |
+|---|---|
+| HiraKakuStd-W7 / W8（ヒラギノ角ゴ 太） | Noto Sans CJK JP Black |
+| HiraginoUDSansRStdN-W6 / HiraKaku W3〜W6 | Noto Sans CJK JP Bold / Medium |
+| HiraMaruStdN-W8（ヒラギノ丸ゴ） | M PLUS Rounded 1c ExtraBold（無ければ Noto Sans CJK JP Black） |
+| SourceHanSans-Heavy / Bold | Noto Sans CJK JP Black / Bold（同じ書体） |
+| SourceHanSerif-Heavy / Bold、HiraMinPro（明朝） | Noto Serif CJK JP Black / Bold |
+
+## よくある失敗（テスターの報告から）
+- 「書き出した動画と Premiere が違う」→ 上の書体合わせをしていない／.prproj を捨てて画像 XML に差し替えた。.prproj を正にする
+- 「MP4 しか出てこない」→ Premiere の書き出しを飛ばした・失敗を黙っていた。必ず 3_完成 を一覧で確認してから報告
+- 「プロマネをくださいと言ったら、渡した参考プロジェクトが返ってきた」→ 参考プロジェクトは完成品ではない。3_完成/Premiere の新しい .prproj を案内する
+- 「analyze でエラー」→ ネストしたシーケンス等のクリップは速度・開始点を不明として読み飛ばす（v1.3.0 で対応済み）
