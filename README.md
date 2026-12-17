@@ -97,6 +97,26 @@ WING EDIT は「使えるようにする権利」をお渡しするもので、�
 
 詳しくは [LICENSE](./LICENSE) をご確認ください。
 
+
+---
+
+# 営業AI（お試し版）
+
+**提供: 株式会社PulseUp**
+
+クラウドワークスの動画編集案件の営業を Claude が一緒に進めるプラグインです。案件探し・案件ごとの応募文づくり・Claude in Chrome での応募（1日20件まで）・返信の下書き・結果からの学習までできます。
+
+| 順 | やること | 終わったサイン |
+| --- | --- | --- |
+| ① | Claude デスクトップアプリを入れてログインし、Cowork を開く | 左のメニューに「Cowork」がある |
+| ② | Chrome に「Claude in Chrome」拡張を入れてログインし、同じ Chrome でクラウドワークスにログイン | Chrome の右上に Claude のアイコンが出る |
+| ③ | Cowork の **カスタマイズ → プラグイン → 追加 → マーケットプレイスを追加** に上と同じ URL を入れ、**営業AI** をインストール（WING EDIT 導入済みなら、一覧から営業AIをインストールするだけ） | チャットで「/」を打つと「cw-eigyo-ai」が出る |
+| ④ | 空のフォルダを1つ作り（例: デスクトップ/営業AI）、Cowork の新しいタスクで「フォルダを追加」から選ぶ | タスク画面にフォルダ名が出る |
+| ⑤ | チャットに `営業AIの初期設定` と送り、質問に答える | フォルダに「営業AI_プロフィール.md」ができる |
+
+- ③で「マーケットプレイスを追加」が出てこないときだけ、このリポジトリの `eigyo-ai.plugin` をダウンロードし、**追加 → プラグインをアップロード** で追加します
+- 2回目からは「今日の応募をおまかせでやって」と送るだけです。利用条件は WING EDIT と同じです（[LICENSE](./LICENSE)）
+
 ---
 
 ## 管理者向け（このリポジトリの構成）
@@ -104,7 +124,8 @@ WING EDIT は「使えるようにする権利」をお渡しするもので、�
 ```
 wing-edit-marketplace/
 ├── .claude-plugin/marketplace.json   マーケットプレイスの設定（プラグインの一覧）
-├── plugins/wing-edit/                プラグイン本体
+├── plugins/wing-edit/                プラグイン本体（WING EDIT）
+├── plugins/eigyo-ai/                 プラグイン本体（営業AI）
 │   ├── .claude-plugin/plugin.json    名前・版・説明
 │   ├── skills/                       手順書（video / video-setup / premiere / premiere-template）
 │   └── agents/                       担当者（編集・コピー・絵コンテ・検品など）
