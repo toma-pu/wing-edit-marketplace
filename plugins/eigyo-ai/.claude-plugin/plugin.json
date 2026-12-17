@@ -1,0 +1,8 @@
+{
+  "name": "eigyo-ai",
+  "displayName": "営業AI",
+  "version": "0.1.1",
+  "description": "営業AI（by PulseUp・お試し版）: クラウドワークスの動画編集案件を探し、案件ごとの応募文を作り、Claude in Chrome で応募まで進める。結果から勝ちパターンを学び、返信の下書き・プロフィール文・所感のまとめもできる。",
+  "author": { "name": "株式会社PulseUp" },
+  "license": "SEE LICENSE IN LICENSE"
+}
