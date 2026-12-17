@@ -1,6 +1,6 @@
 {
   "name": "wing-edit-marketplace",
-  "description": "WING EDIT（株式会社PulseUp）: リール動画の自動編集と、Premiere Pro で引き継げるプロジェクトの納品",
+  "description": "株式会社PulseUp のプラグイン集: WING EDIT（リール動画の自動編集と Premiere 納品）／営業AI（クラウドワークスの案件探し・応募）",
   "owner": {
     "name": "株式会社PulseUp"
   },
@@ -10,6 +10,12 @@
       "source": "./plugins/wing-edit",
       "description": "撮った動画と指示を渡して「やってください」と言うだけで、リール動画を完成まで編集し、Premiere Pro で引き継げるプロジェクト一式も出す。過去の Premiere プロジェクトをお手本に、同じ編集の型で作ることもできる。",
       "version": "1.3.0"
+    },
+    {
+      "name": "eigyo-ai",
+      "source": "./plugins/eigyo-ai",
+      "description": "営業AI（お試し版）: クラウドワークスの動画編集案件を探し、案件ごとの応募文を作り、Claude in Chrome で応募まで進める。結果から勝ちパターンを学び、返信の下書き・プロフィール文もつくる。",
+      "version": "0.1.1"
     }
   ]
 }
